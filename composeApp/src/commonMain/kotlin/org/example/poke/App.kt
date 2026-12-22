@@ -7,7 +7,6 @@ import dev.atlassoftware.libs.cipoflow.core.model.action.Action
 import dev.atlassoftware.libs.cipoflow.core.model.component.ImageAlignment
 import dev.atlassoftware.libs.cipoflow.core.model.component.ScaleType
 import dev.atlassoftware.libs.cipoflow.core.model.dsl.screen
-import java.nio.file.Files.size
 
 @Composable
 fun App() {

@@ -46,13 +46,20 @@ fun CipoFlowComposeApp(
     ) {
         NavHost(
             navController = navController,
-            startDestination = app.startScreenId
+            startDestination = app.getStartScreen().id
         ) {
             app.screens.forEach { screenDef ->
                 composable(route = screenDef.id) {
                     val onAction: (Action) -> Unit = { action ->
                         when (action) {
-                            is Action.Navigate -> navController.navigate(action.screenId)
+                            is Action.Navigate -> {
+                                // Ignore navigation to unregistered screens instead of crashing
+                                if (action.screenId in screenRegistry) {
+                                    navController.navigate(action.screenId)
+                                } else {
+                                    println("CipoFlow: screen '${action.screenId}' is not registered; navigation ignored.")
+                                }
+                            }
                             is Action.GoBack -> navController.popBackStack()
                             is Action.ShowToast -> {
                                 coroutineScope.launch {

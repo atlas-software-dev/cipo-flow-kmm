@@ -40,8 +40,6 @@ object ScreenRenderer {
                             IconButton(onClick = { actionDelegate(Action.GoBack) }) {
                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                             }
-                        } else {
-                            null
                         }
                     }
                 )
@@ -50,8 +48,9 @@ object ScreenRenderer {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState()) // Make screen scrollable for long content
+                    // Scaffold insets must be applied outside the scroll so content doesn't slide under the top bar
                     .padding(paddingValues)
+                    .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             ) {
                 screenDefinition.content.forEach { component ->
