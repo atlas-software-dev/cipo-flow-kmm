@@ -21,6 +21,12 @@ sealed class Action {
      */
     data class Submit(val formId: String) : Action()
 
+    /**
+     * A list item without its own action was clicked. Ignored by default: handle it in
+     * `CipoFlowDelegate.onAction` (e.g. navigate to a detail screen).
+     */
+    data class ItemClicked(val listId: String, val itemId: String) : Action()
+
     /** App-defined action. The library ignores it: handle it in `CipoFlowDelegate.onAction`. */
     data class Custom(val name: String, val payload: Map<String, String> = emptyMap()) : Action()
 }

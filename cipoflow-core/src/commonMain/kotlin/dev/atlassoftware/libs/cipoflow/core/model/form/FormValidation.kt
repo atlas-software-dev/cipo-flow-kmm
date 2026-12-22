@@ -4,6 +4,7 @@ import dev.atlassoftware.libs.cipoflow.core.model.component.Input
 import dev.atlassoftware.libs.cipoflow.core.model.component.ScreenComponent
 import dev.atlassoftware.libs.cipoflow.core.model.component.Section
 import dev.atlassoftware.libs.cipoflow.core.model.screen.FormScreen
+import dev.atlassoftware.libs.cipoflow.core.model.screen.ListScreen
 import dev.atlassoftware.libs.cipoflow.core.model.screen.Screen
 import dev.atlassoftware.libs.cipoflow.core.model.screen.ScreenDefinition
 
@@ -22,6 +23,7 @@ fun List<ScreenComponent>.inputs(): List<Input> = flatMap { component ->
 fun Screen.inputs(): List<Input> = when (this) {
     is ScreenDefinition -> content.inputs()
     is FormScreen -> sections.flatMap { it.items }.inputs()
+    is ListScreen -> emptyList()
 }
 
 /** The starting values of the screen's inputs. */

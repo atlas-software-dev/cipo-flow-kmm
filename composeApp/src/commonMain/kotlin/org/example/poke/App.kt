@@ -7,6 +7,7 @@ import dev.atlassoftware.libs.cipoflow.core.model.action.Action
 import dev.atlassoftware.libs.cipoflow.core.model.component.ImageAlignment
 import dev.atlassoftware.libs.cipoflow.core.model.component.ScaleType
 import dev.atlassoftware.libs.cipoflow.core.model.dsl.formScreen
+import dev.atlassoftware.libs.cipoflow.core.model.dsl.listScreen
 import dev.atlassoftware.libs.cipoflow.core.model.dsl.screen
 
 @Composable
@@ -26,6 +27,10 @@ fun App() {
                                 button("profile_button") {
                                     text = "Go to Profile"
                                     onClick(Action.Navigate("profile"))
+                                }
+                                button("products_button") {
+                                    text = "Browse Products (paged list)"
+                                    onClick(Action.Navigate("products"))
                                 }
                                 button("form_button") {
                                     text = "Open Form Input Demo"
@@ -63,6 +68,11 @@ fun App() {
                             onClick(Action.GoBack)
                         }
                     }
+                },
+                listScreen("products") {
+                    title = "Products"
+                    pageSize = 15
+                    emptyMessage = "No products yet"
                 },
                 formScreen("form") {
                     title = "Form Input Demo"

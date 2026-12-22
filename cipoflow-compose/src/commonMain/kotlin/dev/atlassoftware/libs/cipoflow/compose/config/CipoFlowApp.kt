@@ -11,11 +11,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dev.atlassoftware.libs.cipoflow.compose.renderer.ScreenRenderer
+import dev.atlassoftware.libs.cipoflow.compose.state.ListController
+import dev.atlassoftware.libs.cipoflow.compose.state.ListState
+import dev.atlassoftware.libs.cipoflow.compose.state.LocalListController
 import dev.atlassoftware.libs.cipoflow.compose.state.LocalScreenState
 import dev.atlassoftware.libs.cipoflow.compose.state.rememberScreenState
 import dev.atlassoftware.libs.cipoflow.compose.state.submitForm
 import dev.atlassoftware.libs.cipoflow.core.delegate.CipoFlowDelegate
 import dev.atlassoftware.libs.cipoflow.core.model.action.Action
+import dev.atlassoftware.libs.cipoflow.core.model.screen.ListScreen
 import dev.atlassoftware.libs.cipoflow.core.model.screen.Screen
 import kotlinx.coroutines.launch
 
@@ -45,6 +49,8 @@ fun CipoFlowComposeApp(
 
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+    // One paging state per ListScreen, kept while the app is composed (survives navigation)
+    val listStates = remember(app.screens) { mutableMapOf<String, ListState>() }
 
     CompositionLocalProvider(
         LocalScreenRegistry provides screenRegistry,
@@ -57,6 +63,11 @@ fun CipoFlowComposeApp(
             app.screens.forEach { screen ->
                 composable(route = screen.id) {
                     val screenState = rememberScreenState(screen)
+                    val listController = (screen as? ListScreen)?.let { list ->
+                        ListController(listStates.getOrPut(list.id) { ListState() }) { page ->
+                            delegate.loadPage(list.id, page, list.pageSize)
+                        }
+                    }
 
                     fun showMessage(message: String) {
                         coroutineScope.launch {
@@ -88,13 +99,16 @@ fun CipoFlowComposeApp(
                                     dispatch = ::dispatch,
                                 )
                             }
-                            is Action.InputChanged, is Action.Custom -> Unit
+                            is Action.InputChanged, is Action.ItemClicked, is Action.Custom -> Unit
                         }
                     }
 
                     val canPop = navController.previousBackStackEntry != null
 
-                    CompositionLocalProvider(LocalScreenState provides screenState) {
+                    CompositionLocalProvider(
+                        LocalScreenState provides screenState,
+                        LocalListController provides listController,
+                    ) {
                         ScreenRenderer.Render(
                             screen = screen,
                             showBackButton = canPop,

@@ -28,10 +28,13 @@ Não adicione lambdas aos modelos nem kotlinx.serialization/Ktor ao core/compose
 1. A DSL (`core/model/dsl/ScreenBuilder.kt`) monta telas do `sealed interface Screen`:
    - `ScreenDefinition(id, title, content)`: tela de conteúdo livre (`screen { }`).
    - `FormScreen(id, title, sections, submitText, onSuccess)`: formulário em seções com botão de envio (`formScreen { }`).
+   - `ListScreen(id, title, layout, pageSize, ...)`: lista paginada de `ListItem` carregada por `delegate.loadPage` (`listScreen { }`).
 2. `CipoFlowComposeApp(delegate = ...) { screens(...); startScreenId = "..." }` (`compose/config/CipoFlowApp.kt`) cria um `NavHost`
    com uma rota por `Screen.id`. Cada rota tem um `ScreenState` (`compose/state/`: valores dos inputs, erros, `isSubmitting`).
 3. Ações: `dispatch` chama primeiro `delegate.onAction(action)`. Se retornar `false`, aplica o padrão
-   (Navigate, GoBack, ShowToast→Snackbar, Submit→`submitForm`; InputChanged e Custom são ignoradas).
+   (Navigate, GoBack, ShowToast→Snackbar, Submit→`submitForm`; InputChanged, ItemClicked e Custom são ignoradas).
+   Listas: um `ListState` por `ListScreen` (`compose/state/ListState.kt`), guardado no nível do app, cuida de primeira página,
+   loadMore, refresh e retry. O `RenderListScreen` usa `LazyColumn` + `PullToRefreshBox` fora da `Column` com scroll.
 4. `Action.Submit(formId)` → `submitForm`: valida os obrigatórios (`core/model/form/FormValidation.kt`) → `delegate.onSubmit(formId, data)`
    → `SubmitResult.Success` (mensagem + `then` ou `FormScreen.onSuccess`) ou `Error` (mensagem + `fieldErrors` nos inputs).
 5. `ScreenRenderer.Render` desenha o Scaffold comum e o corpo conforme o tipo de `Screen`. `ComponentRenderer` faz um `when`
@@ -58,7 +61,7 @@ Componentes atuais: Text, Button, Section (renderizada como Card), Spacer, Image
 ## Testes
 
 - `./gradlew testAndroidHostTest` roda o `commonTest` de todos os módulos na JVM.
-- Core: DSL, validação, ações. Compose: definição do app, `ScreenState` (com o Saver) e `submitForm` (`kotlinx-coroutines-test`).
+- Core: DSL, validação, ações, ListScreen. Compose: definição do app, `ScreenState` (com o Saver), `submitForm` e `ListState` (`kotlinx-coroutines-test`).
 - Os renderers (UI) ainda não têm testes.
 
 ## Build / publicação

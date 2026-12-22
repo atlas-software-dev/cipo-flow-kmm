@@ -3,6 +3,7 @@ package dev.atlassoftware.libs.cipoflow.core.delegate
 import dev.atlassoftware.libs.cipoflow.core.model.action.Action
 import dev.atlassoftware.libs.cipoflow.core.model.form.FormData
 import dev.atlassoftware.libs.cipoflow.core.model.form.SubmitResult
+import dev.atlassoftware.libs.cipoflow.core.model.list.ListPage
 
 /**
  * The host app's entry point into CipoFlow's behavior.
@@ -29,4 +30,15 @@ interface CipoFlowDelegate {
      * @param data the input values, keyed by input id.
      */
     suspend fun onSubmit(formId: String, data: FormData): SubmitResult = SubmitResult.Success()
+
+    /**
+     * Loads one page of a `ListScreen`. Runs on the UI coroutine scope: switch dispatchers
+     * for blocking work. Throwing shows the screen's error state with a retry button.
+     *
+     * @param listId the id of the `ListScreen`.
+     * @param page zero-based page index.
+     * @param pageSize the screen's configured page size.
+     */
+    suspend fun loadPage(listId: String, page: Int, pageSize: Int): ListPage =
+        ListPage(items = emptyList(), hasMore = false)
 }

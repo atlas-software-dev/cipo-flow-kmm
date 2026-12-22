@@ -19,8 +19,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.atlassoftware.libs.cipoflow.compose.renderer.components.RenderFormScreen
+import dev.atlassoftware.libs.cipoflow.compose.renderer.components.RenderListScreen
+import dev.atlassoftware.libs.cipoflow.compose.state.LocalListController
 import dev.atlassoftware.libs.cipoflow.core.model.action.Action
 import dev.atlassoftware.libs.cipoflow.core.model.screen.FormScreen
+import dev.atlassoftware.libs.cipoflow.core.model.screen.ListScreen
 import dev.atlassoftware.libs.cipoflow.core.model.screen.Screen
 import dev.atlassoftware.libs.cipoflow.core.model.screen.ScreenDefinition
 
@@ -50,19 +53,30 @@ object ScreenRenderer {
                 )
             }
         ) { paddingValues ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    // Scaffold insets must be applied outside the scroll so content doesn't slide under the top bar
-                    .padding(paddingValues)
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp)
-            ) {
-                when (screen) {
-                    is ScreenDefinition -> screen.content.forEach { component ->
-                        ComponentRenderer(component, actionDelegate)
+            when (screen) {
+                // Lazy list: must not be nested in the scrolling Column below
+                is ListScreen -> LocalListController.current?.let { controller ->
+                    RenderListScreen(
+                        screen = screen,
+                        controller = controller,
+                        onAction = actionDelegate,
+                        modifier = Modifier.padding(paddingValues),
+                    )
+                }
+                is ScreenDefinition, is FormScreen -> Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        // Scaffold insets must be applied outside the scroll so content doesn't slide under the top bar
+                        .padding(paddingValues)
+                        .verticalScroll(rememberScrollState())
+                        .padding(16.dp)
+                ) {
+                    when (screen) {
+                        is ScreenDefinition -> screen.content.forEach { component ->
+                            ComponentRenderer(component, actionDelegate)
+                        }
+                        is FormScreen -> RenderFormScreen(screen, actionDelegate)
                     }
-                    is FormScreen -> RenderFormScreen(screen, actionDelegate)
                 }
             }
         }

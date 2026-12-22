@@ -13,6 +13,8 @@ import dev.atlassoftware.libs.cipoflow.core.model.component.Text
 import dev.atlassoftware.libs.cipoflow.core.model.form.DEFAULT_REQUIRED_FIELD_MESSAGE
 import dev.atlassoftware.libs.cipoflow.core.model.screen.FormScreen
 import dev.atlassoftware.libs.cipoflow.core.model.screen.FormSection
+import dev.atlassoftware.libs.cipoflow.core.model.screen.ListLayout
+import dev.atlassoftware.libs.cipoflow.core.model.screen.ListScreen
 import dev.atlassoftware.libs.cipoflow.core.model.screen.ScreenDefinition
 import dev.atlassoftware.libs.cipoflow.core.model.action.Action as UiAction
 
@@ -259,4 +261,38 @@ class FormSectionBuilder(private val id: String) {
     }
 
     fun build(): FormSection = FormSection(id, title, description, itemsBuilder.build())
+}
+
+/**
+ * Creates a [ListScreen] whose items are loaded by `CipoFlowDelegate.loadPage`.
+ *
+ * Usage:
+ * val products = listScreen("products") {
+ *     title = "Products"
+ *     pageSize = 15
+ *     emptyMessage = "No products yet"
+ * }
+ */
+fun listScreen(id: String, block: ListScreenBuilder.() -> Unit): ListScreen {
+    return ListScreenBuilder(id).apply(block).build()
+}
+
+@ScreenDsl
+class ListScreenBuilder(private val id: String) {
+    var title: String = ""
+    var layout: ListLayout = ListLayout.Cards
+    var pageSize: Int = 20
+    var emptyMessage: String = "No items"
+    var errorMessage: String = "Could not load the items"
+    var retryText: String = "Try again"
+
+    /** Shows one card per item (the default layout). */
+    fun cards() {
+        layout = ListLayout.Cards
+    }
+
+    fun build(): ListScreen {
+        require(pageSize > 0) { "pageSize must be positive, was $pageSize" }
+        return ListScreen(id, title, layout, pageSize, emptyMessage, errorMessage, retryText)
+    }
 }
