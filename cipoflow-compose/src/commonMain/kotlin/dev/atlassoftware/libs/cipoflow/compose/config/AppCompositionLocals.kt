@@ -2,12 +2,12 @@ package dev.atlassoftware.libs.cipoflow.compose.config
 
 import androidx.compose.runtime.compositionLocalOf
 import androidx.navigation.NavHostController
-import dev.atlassoftware.libs.cipoflow.core.model.screen.ScreenDefinition
+import dev.atlassoftware.libs.cipoflow.core.model.screen.Screen
 
 /**
  * Um CompositionLocal que mantém o mapa de todas as definições de tela da aplicação.
  */
-val LocalScreenRegistry = compositionLocalOf<Map<String, ScreenDefinition>> {
+val LocalScreenRegistry = compositionLocalOf<Map<String, Screen>> {
     error("Nenhum registro de telas (ScreenRegistry) foi fornecido.")
 }
 

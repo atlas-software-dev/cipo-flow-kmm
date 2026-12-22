@@ -103,7 +103,7 @@ navigation 2.8.0-alpha10 → 2.10.0, Coil 3.0.4 → 3.7.0, vanniktech 0.34 → 0
 
 ## 🟡 Qualidade / design
 
-- **Q1. Nenhum teste** em `cipoflow-core`. A DSL é facilmente testável em `commonTest` (o builder gera a árvore esperada,
+- **Q1.** ✅ 2026-12-22: 39 testes (core: DSL, validação, ações; compose: definição do app, ScreenState, submitForm). Ainda faltam testes de UI dos renderers. Antes: **nenhum teste** em `cipoflow-core`. A DSL é facilmente testável em `commonTest` (o builder gera a árvore esperada,
   ids, defaults). O único teste existente é o `assertEquals(3, 1+2)` do template.
 - **Q2. A lib fecha a extensão:** `ScreenComponent`, `Screen` e `Action` são `sealed`. O consumidor não consegue:
   - criar um componente próprio (precisaria de um registro `KClass → @Composable renderer`);
@@ -125,7 +125,7 @@ navigation 2.8.0-alpha10 → 2.10.0, Coil 3.0.4 → 3.7.0, vanniktech 0.34 → 0
 - **Q9. `object GoBack`** → `data object` (melhor `toString`).
 - **Q10. Os nomes colidem com o Compose** (`Text`, `Button`, `Image`, `Spacer`). Quem consome a lib vai precisar de aliases nos
   imports. Considere prefixos (`CfText`) ou só documentar isso.
-- **Q11. Sem serialização:** para *server-driven UI* (receber a tela em JSON) faltaria `kotlinx.serialization`
+- **Q11.** ❌ **Fora do escopo (decisão de 2026-12-22):** o parse de JSON fica com o app consumidor; os modelos devem continuar dados puros. Antes: **sem serialização:** para *server-driven UI* (receber a tela em JSON) faltaria `kotlinx.serialization`
   com `@Serializable` + polimorfismo nos sealed. Se isso estiver nos planos, é melhor decidir antes da v2, porque afeta os modelos.
 - **Q12. Theming:** a lib depende de o consumidor envolver tudo em `MaterialTheme`. Não há tokens próprios nem configuração.
 
@@ -159,13 +159,16 @@ navigation 2.8.0-alpha10 → 2.10.0, Coil 3.0.4 → 3.7.0, vanniktech 0.34 → 0
 - [ ] Reescrever o README
 
 ### Infraestrutura da v2
-- [ ] `onAction: (Action) -> Boolean` no `CipoFlowComposeApp` (o host intercepta ou trata as ações) + `Action.Custom(name, payload)`
-- [ ] Estado de formulário: um `FormState`/`ScreenState` por tela guardando os valores dos `Input` por `id`,
-      com `Action.Submit(formId)` entregando um `Map<String, String>` ao host e validação (`isRequired`, regex, etc.)
+- [x] `CipoFlowDelegate` (`onAction` → Boolean, `onSubmit` suspend) + `Action.Custom` / `Action.Submit`
+- [x] Estado de formulário: `ScreenState` por tela (rememberSaveable), validação de `isRequired`, `SubmitResult` com `fieldErrors`
+- [x] `FormScreen` com seções (`formScreen { section { fields { } } }`)
+- [ ] Validações extras (regex, tamanho mínimo, validador customizado por campo)
+- [ ] `ListScreen` (cards/tabela, carregamento paginado via delegate) — ver "Plano de telas" abaixo
+- [ ] `SettingsScreen` (grupos de itens: switch, seleção, navegação, info) — ver "Plano de telas" abaixo
 - [ ] Registro de componentes customizados (componente aberto + renderer plugável)
 - [ ] `explicitApi()` + binary-compatibility-validator
-- [ ] Testes da DSL em `cipoflow-core/commonTest`
-- [ ] (Opcional) `kotlinx.serialization` para telas vindas de JSON
+- [x] Testes da DSL em `cipoflow-core/commonTest`
+- ~~(Opcional) `kotlinx.serialization` para telas vindas de JSON~~ fora do escopo
 - [ ] Sample rodando no iOS (alvos iOS + projeto `iosApp`)
 
 ### Componentes novos (candidatos)
@@ -178,3 +181,37 @@ navigation 2.8.0-alpha10 → 2.10.0, Coil 3.0.4 → 3.7.0, vanniktech 0.34 → 0
 - [ ] `List`/`LazyColumn` para listas longas (o scroll atual não é lazy)
 - [ ] `Chip`, `Badge`, `ProgressIndicator`, `TabRow`, `BottomNavigation`
 - [ ] Variantes e estilos para `Text` (estilo tipográfico, cor, alinhamento) e `Button` (filled/outlined/text, enabled, ícone)
+
+---
+
+## 🗺️ Plano de telas da v2 (definido em 2026-12-22)
+
+### Módulo de rede? Não, por enquanto
+HTTP fica com o app, dentro do `CipoFlowDelegate`. Motivos:
+- Uma lib de rede genérica teria que **converter as respostas** (JSON → itens). Como o parse de JSON está fora do escopo, ela não tem como saber o formato da API do app.
+- O app quase sempre já tem cliente HTTP, autenticação, interceptors e tratamento de erro próprios. A lib duplicaria isso, ou entraria em conflito.
+- O core continua sem dependências, e o compose não ganha Ktor (hoje o Ktor só entra no iosMain, para as imagens).
+- Se surgir demanda, um `cipoflow-network` **opcional** pode oferecer um delegate pronto com Ktor, que recebe funções de mapeamento do app. Ele depende só do core, sem mexer nas outras libs.
+
+### `ListScreen`: carregamento de itens em lista (cards ou tabela)
+- Modelo (dados puros): `ListScreen(id, title, layout: Cards | Table(columns), emptyMessage, pageSize, onItemClick: Action?)`.
+- Item genérico: `ListItem(id, title, subtitle?, imageUrl?, trailing?, cells: List<String>, action: Action?)`. Os cards usam título, imagem e subtítulo; a tabela usa as `cells`, na ordem das colunas.
+- Dados: `suspend fun CipoFlowDelegate.loadPage(listId, page, query?): ListPage(items, hasMore)`. A lib cuida dos estados de loading, vazio, erro com "tentar de novo", paginação infinita e pull-to-refresh.
+- `LazyColumn` no lugar da `Column` com scroll (o Scaffold atual rola a tela inteira, então essa tela precisa de um corpo próprio).
+- O clique no item dispara `item.action` ou `onItemClick` com `Action.Custom("item_click", mapOf("id" to ...))`.
+
+### `FormScreen` (feito) e próximos campos
+- Já há seções, obrigatórios, envio pelo delegate, erros por campo, loading no botão e `onSuccess`.
+- Próximos campos: `Checkbox`, `Switch`, `Select/Dropdown`, `RadioGroup`, `DatePicker` (todos guardam o valor como String no `ScreenState`).
+- Valores iniciais vindos do app (edição): `suspend fun CipoFlowDelegate.loadForm(formId): FormData?`.
+
+### `SettingsScreen`: tela de configurações
+- Modelo: `SettingsScreen(id, title, groups: List<SettingsGroup(title, items)>)`.
+- Itens: `SwitchSetting(key, title, summary?)`, `SelectSetting(key, title, options)`, `NavigationSetting(title, action)`, `InfoSetting(title, value)`.
+- Persistência fica com o app: `CipoFlowDelegate.loadSettings(): Map<String, String>` + `onSettingChanged(key, value)`. A lib não escolhe entre DataStore, NSUserDefaults etc.
+
+### Ordem sugerida
+1. `ListScreen` com layout de cards + paginação (é o que mais exige infraestrutura nova: estados de carregamento e LazyColumn).
+2. Layout de tabela na `ListScreen`.
+3. Campos novos de formulário (Checkbox, Switch, Select), que também servem de base para a `SettingsScreen`.
+4. `SettingsScreen`.

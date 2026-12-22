@@ -1,9 +1,13 @@
 package dev.atlassoftware.libs.cipoflow.core.model.screen
-import dev.atlassoftware.libs.cipoflow.core.model.component.ScreenComponent
 
-
+/**
+ * A screen of the app. Each implementation is a different kind of screen
+ * (free content, form, ...), rendered by its own layout.
+ */
 sealed interface Screen {
+    /** Unique identifier, also used as the navigation route. */
     val id: String
-    val content: List<ScreenComponent>
-}
 
+    /** Text displayed in the top app bar. */
+    val title: String
+}

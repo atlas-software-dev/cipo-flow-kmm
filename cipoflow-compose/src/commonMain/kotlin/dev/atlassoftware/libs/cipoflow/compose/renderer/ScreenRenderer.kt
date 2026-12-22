@@ -18,23 +18,28 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.atlassoftware.libs.cipoflow.compose.renderer.components.RenderFormScreen
 import dev.atlassoftware.libs.cipoflow.core.model.action.Action
+import dev.atlassoftware.libs.cipoflow.core.model.screen.FormScreen
+import dev.atlassoftware.libs.cipoflow.core.model.screen.Screen
 import dev.atlassoftware.libs.cipoflow.core.model.screen.ScreenDefinition
 
 object ScreenRenderer {
 
+    /** Renders any [Screen]: shared scaffold (top bar, snackbar) plus the body for its type. */
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     fun Render(
-        screenDefinition: ScreenDefinition,
+        screen: Screen,
         showBackButton: Boolean,
         actionDelegate: (Action) -> Unit,
-        snackbarHostState: SnackbarHostState) {
+        snackbarHostState: SnackbarHostState
+    ) {
         Scaffold(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
                 TopAppBar(
-                    title = { Text(screenDefinition.title) },
+                    title = { Text(screen.title) },
                     navigationIcon = {
                         if (showBackButton) {
                             IconButton(onClick = { actionDelegate(Action.GoBack) }) {
@@ -53,8 +58,11 @@ object ScreenRenderer {
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             ) {
-                screenDefinition.content.forEach { component ->
-                    ComponentRenderer(component, actionDelegate)
+                when (screen) {
+                    is ScreenDefinition -> screen.content.forEach { component ->
+                        ComponentRenderer(component, actionDelegate)
+                    }
+                    is FormScreen -> RenderFormScreen(screen, actionDelegate)
                 }
             }
         }

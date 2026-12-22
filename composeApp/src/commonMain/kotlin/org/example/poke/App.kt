@@ -6,12 +6,13 @@ import dev.atlassoftware.libs.cipoflow.compose.config.CipoFlowComposeApp
 import dev.atlassoftware.libs.cipoflow.core.model.action.Action
 import dev.atlassoftware.libs.cipoflow.core.model.component.ImageAlignment
 import dev.atlassoftware.libs.cipoflow.core.model.component.ScaleType
+import dev.atlassoftware.libs.cipoflow.core.model.dsl.formScreen
 import dev.atlassoftware.libs.cipoflow.core.model.dsl.screen
 
 @Composable
 fun App() {
     MaterialTheme {
-        CipoFlowComposeApp {
+        CipoFlowComposeApp(delegate = SampleDelegate) {
             screens(
                 screen("home") {
                     title = "Home Screen"
@@ -29,6 +30,10 @@ fun App() {
                                 button("form_button") {
                                     text = "Open Form Input Demo"
                                     onClick(Action.Navigate("form"))
+                                }
+                                button("custom_button") {
+                                    text = "Custom action (see logs)"
+                                    onClick(Action.Custom("log", mapOf("source" to "home")))
                                 }
                                 button("settings_button") {
                                     text = "Show a Toast"
@@ -59,41 +64,41 @@ fun App() {
                         }
                     }
                 },
-                screen("form") {
+                formScreen("form") {
                     title = "Form Input Demo"
-                    content {
-                        section("form_section") {
-                            title = "User Form"
-                            items {
-                                input("full_name") {
-                                    label = "Full Name"
-                                    placeholder = "Enter your full name"
-                                    textType(isSingleLine = true)
-                                    isRequired = true
-                                }
-                                input("user_email") {
-                                    label = "Email Address"
-                                    placeholder = "e.g. user@example.com"
-                                    textType(isSingleLine = true)
-                                }
-                                input("user_age") {
-                                    label = "Age"
-                                    placeholder = "Enter your age"
-                                    numberType()
-                                }
-                                input("birth_date") {
-                                    label = "Birth Date"
-                                    placeholder = "YYYY-MM-DD"
-                                    dateType()
-                                }
-                                spacer("form_spacer", 16)
-                                button("submit_btn") {
-                                    text = "Submit Form"
-                                    onClick(Action.ShowToast("Form submitted!"))
-                                }
+                    submitText = "Submit Form"
+                    section("personal") {
+                        title = "Personal data"
+                        description = "Fields marked with * are required"
+                        fields {
+                            input("full_name") {
+                                label = "Full Name"
+                                placeholder = "Enter your full name"
+                                isRequired = true
+                            }
+                            input("user_email") {
+                                label = "Email Address"
+                                placeholder = "e.g. user@example.com"
+                                isRequired = true
                             }
                         }
                     }
+                    section("details") {
+                        title = "Details"
+                        fields {
+                            input("user_age") {
+                                label = "Age"
+                                placeholder = "Enter your age"
+                                numberType()
+                            }
+                            input("birth_date") {
+                                label = "Birth Date"
+                                placeholder = "YYYY-MM-DD"
+                                dateType()
+                            }
+                        }
+                    }
+                    onSuccess(Action.GoBack)
                 }
             )
             startScreenId = "home"

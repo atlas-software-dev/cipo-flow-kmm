@@ -10,6 +10,9 @@ import dev.atlassoftware.libs.cipoflow.core.model.component.ScreenComponent
 import dev.atlassoftware.libs.cipoflow.core.model.component.Section
 import dev.atlassoftware.libs.cipoflow.core.model.component.Spacer
 import dev.atlassoftware.libs.cipoflow.core.model.component.Text
+import dev.atlassoftware.libs.cipoflow.core.model.form.DEFAULT_REQUIRED_FIELD_MESSAGE
+import dev.atlassoftware.libs.cipoflow.core.model.screen.FormScreen
+import dev.atlassoftware.libs.cipoflow.core.model.screen.FormSection
 import dev.atlassoftware.libs.cipoflow.core.model.screen.ScreenDefinition
 import dev.atlassoftware.libs.cipoflow.core.model.action.Action as UiAction
 
@@ -97,7 +100,7 @@ class ContentBuilder {
         )
     }
 
-    fun build(): List<ScreenComponent> = components
+    fun build(): List<ScreenComponent> = components.toList()
 }
 
 @ScreenDsl
@@ -197,4 +200,63 @@ class InputBuilder(private val id: String) {
         helperText = helperText,
         onValueChangeAction = onValueChangeAction
     )
+}
+
+/**
+ * Creates a [FormScreen]: fields grouped in sections plus a submit button.
+ *
+ * Usage:
+ * val signUp = formScreen("sign_up") {
+ *     title = "Sign up"
+ *     section("personal") {
+ *         title = "Personal data"
+ *         fields { input("name") { label = "Name"; isRequired = true } }
+ *     }
+ *     onSuccess(Action.GoBack)
+ * }
+ */
+fun formScreen(id: String, block: FormScreenBuilder.() -> Unit): FormScreen {
+    return FormScreenBuilder(id).apply(block).build()
+}
+
+@ScreenDsl
+class FormScreenBuilder(private val id: String) {
+    var title: String = ""
+    var submitText: String = "Submit"
+    var requiredFieldMessage: String = DEFAULT_REQUIRED_FIELD_MESSAGE
+    private var onSuccess: UiAction? = null
+    private val sections = mutableListOf<FormSection>()
+
+    /** Adds a group of fields. */
+    fun section(id: String, block: FormSectionBuilder.() -> Unit) {
+        sections.add(FormSectionBuilder(id).apply(block).build())
+    }
+
+    /** Action executed after a successful submit (e.g. `Action.GoBack`). */
+    fun onSuccess(action: UiAction) {
+        onSuccess = action
+    }
+
+    fun build(): FormScreen = FormScreen(
+        id = id,
+        title = title,
+        sections = sections.toList(),
+        submitText = submitText,
+        onSuccess = onSuccess,
+        requiredFieldMessage = requiredFieldMessage,
+    )
+}
+
+@ScreenDsl
+class FormSectionBuilder(private val id: String) {
+    var title: String? = null
+    var description: String? = null
+    private val itemsBuilder = ContentBuilder()
+
+    /** Defines the fields (and supporting components) of this section. */
+    fun fields(block: ContentBuilder.() -> Unit) {
+        itemsBuilder.apply(block)
+    }
+
+    fun build(): FormSection = FormSection(id, title, description, itemsBuilder.build())
 }

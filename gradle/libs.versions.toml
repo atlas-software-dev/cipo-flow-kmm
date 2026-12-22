@@ -14,9 +14,11 @@ jetbrains-navigation = "2.10.0"
 coil = "3.7.0"
 ktor = "3.6.3"
 vanniktech-mavenPublish = "0.37.0"
+kotlinx-coroutines = "1.11.0"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity-compose" }
 
 # Compose Multiplatform (direct coordinates; the `compose.*` accessors are deprecated)

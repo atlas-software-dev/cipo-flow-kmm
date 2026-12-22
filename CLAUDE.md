@@ -17,13 +17,25 @@ Análise detalhada, bugs conhecidos e backlog: [docs/ANALISE.md](docs/ANALISE.md
 
 Pacote base: `dev.atlassoftware.libs.cipoflow.{core,compose}`.
 
+## Princípio de design
+
+**Os modelos são dados puros. O comportamento vem do app pelo `CipoFlowDelegate`.**
+Parse de JSON (server-driven UI) e HTTP ficam **fora da lib**: o app consumidor converte JSON em modelos e implementa o delegate.
+Não adicione lambdas aos modelos nem kotlinx.serialization/Ktor ao core/compose (o Ktor só entra no `iosMain`, para as imagens do Coil).
+
 ## Fluxo
 
-1. A DSL (`core/model/dsl/ScreenBuilder.kt`) monta uma `ScreenDefinition(id, title, content: List<ScreenComponent>)`.
-2. `CipoFlowComposeApp { screens(...); startScreenId = "..." }` (`compose/config/CipoFlowApp.kt`) cria um `NavHost`,
-   com uma rota por `ScreenDefinition.id`, e trata as `Action`s (Navigate, GoBack, ShowToast→Snackbar, InputChanged→ignorada).
-3. `ScreenRenderer.Render` desenha um Scaffold + TopAppBar + Column com scroll; `ComponentRenderer` faz um `when`
-   sobre o `sealed interface ScreenComponent` e delega para `Render<Componente>`.
+1. A DSL (`core/model/dsl/ScreenBuilder.kt`) monta telas do `sealed interface Screen`:
+   - `ScreenDefinition(id, title, content)`: tela de conteúdo livre (`screen { }`).
+   - `FormScreen(id, title, sections, submitText, onSuccess)`: formulário em seções com botão de envio (`formScreen { }`).
+2. `CipoFlowComposeApp(delegate = ...) { screens(...); startScreenId = "..." }` (`compose/config/CipoFlowApp.kt`) cria um `NavHost`
+   com uma rota por `Screen.id`. Cada rota tem um `ScreenState` (`compose/state/`: valores dos inputs, erros, `isSubmitting`).
+3. Ações: `dispatch` chama primeiro `delegate.onAction(action)`. Se retornar `false`, aplica o padrão
+   (Navigate, GoBack, ShowToast→Snackbar, Submit→`submitForm`; InputChanged e Custom são ignoradas).
+4. `Action.Submit(formId)` → `submitForm`: valida os obrigatórios (`core/model/form/FormValidation.kt`) → `delegate.onSubmit(formId, data)`
+   → `SubmitResult.Success` (mensagem + `then` ou `FormScreen.onSuccess`) ou `Error` (mensagem + `fieldErrors` nos inputs).
+5. `ScreenRenderer.Render` desenha o Scaffold comum e o corpo conforme o tipo de `Screen`. `ComponentRenderer` faz um `when`
+   sobre o `sealed interface ScreenComponent`.
 
 ## Adicionar um componente novo (checklist)
 
@@ -33,7 +45,21 @@ Pacote base: `dev.atlassoftware.libs.cipoflow.{core,compose}`.
 4. Ramo novo no `when` de `ComponentRenderer.kt`. É obrigatório, porque `ScreenComponent` é sealed.
 5. Exemplo de uso em `composeApp/.../App.kt`.
 
-Componentes atuais: Text, Button, Section (renderizada como Card), Spacer, Image (Coil `AsyncImage`), Input (OutlinedTextField).
+Componentes atuais: Text, Button, Section (renderizada como Card), Spacer, Image (Coil `AsyncImage`), Input (OutlinedTextField, com o valor guardado no `ScreenState`).
+
+## Adicionar um tipo de tela novo
+
+1. `core/model/screen/<Tipo>Screen.kt` implementando `Screen` (dados puros).
+2. Ramo em `Screen.inputs()` (`FormValidation.kt`), que tem um `when` exaustivo.
+3. DSL `<tipo>Screen(id) { }` em `ScreenBuilder.kt`.
+4. Corpo em `compose/renderer/components/Render<Tipo>Screen.kt` + ramo no `when` do `ScreenRenderer`.
+5. Se precisar de dados ou ações do app, adicione um método **com implementação padrão** ao `CipoFlowDelegate`.
+
+## Testes
+
+- `./gradlew testAndroidHostTest` roda o `commonTest` de todos os módulos na JVM.
+- Core: DSL, validação, ações. Compose: definição do app, `ScreenState` (com o Saver) e `submitForm` (`kotlinx-coroutines-test`).
+- Os renderers (UI) ainda não têm testes.
 
 ## Build / publicação
 

@@ -11,21 +11,27 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dev.atlassoftware.libs.cipoflow.compose.renderer.ScreenRenderer
+import dev.atlassoftware.libs.cipoflow.compose.state.LocalScreenState
+import dev.atlassoftware.libs.cipoflow.compose.state.rememberScreenState
+import dev.atlassoftware.libs.cipoflow.compose.state.submitForm
+import dev.atlassoftware.libs.cipoflow.core.delegate.CipoFlowDelegate
 import dev.atlassoftware.libs.cipoflow.core.model.action.Action
-import dev.atlassoftware.libs.cipoflow.core.model.screen.ScreenDefinition
+import dev.atlassoftware.libs.cipoflow.core.model.screen.Screen
 import kotlinx.coroutines.launch
 
 /**
  * Componente principal da biblioteca CipoFlow.
- * 
+ *
  * @param definition Uma definição pré-construída da aplicação. Se fornecida, o [block] é ignorado.
  * @param navController O controlador de navegação. Se fornecido, permite controlar a navegação externamente.
+ * @param delegate Comportamento do app hospedeiro: intercepta ações e envia formulários.
  * @param block Bloco DSL para definir as telas e a tela inicial.
  */
 @Composable
 fun CipoFlowComposeApp(
     definition: CipoFlowComposeAppDefinition? = null,
     navController: NavHostController = rememberNavController(),
+    delegate: CipoFlowDelegate = DefaultDelegate,
     block: (CipoFlowAppBuilder.() -> Unit)? = null
 ) {
     // Reconstrói a definição sempre que a 'definition' ou o 'block' mudar.
@@ -36,7 +42,7 @@ fun CipoFlowComposeApp(
     val screenRegistry = remember(app.screens) {
         app.screens.associateBy { it.id }
     }
-    
+
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -48,9 +54,19 @@ fun CipoFlowComposeApp(
             navController = navController,
             startDestination = app.getStartScreen().id
         ) {
-            app.screens.forEach { screenDef ->
-                composable(route = screenDef.id) {
-                    val onAction: (Action) -> Unit = { action ->
+            app.screens.forEach { screen ->
+                composable(route = screen.id) {
+                    val screenState = rememberScreenState(screen)
+
+                    fun showMessage(message: String) {
+                        coroutineScope.launch {
+                            snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short)
+                        }
+                    }
+
+                    // The delegate sees every action first; unhandled ones get the default behavior
+                    fun dispatch(action: Action) {
+                        if (delegate.onAction(action)) return
                         when (action) {
                             is Action.Navigate -> {
                                 // Ignore navigation to unregistered screens instead of crashing
@@ -61,38 +77,45 @@ fun CipoFlowComposeApp(
                                 }
                             }
                             is Action.GoBack -> navController.popBackStack()
-                            is Action.ShowToast -> {
-                                coroutineScope.launch {
-                                    snackbarHostState.showSnackbar(
-                                        message = action.message,
-                                        duration = SnackbarDuration.Short
-                                    )
-                                }
+                            is Action.ShowToast -> showMessage(action.message)
+                            is Action.Submit -> coroutineScope.launch {
+                                submitForm(
+                                    screen = screen,
+                                    formId = action.formId,
+                                    state = screenState,
+                                    delegate = delegate,
+                                    showMessage = ::showMessage,
+                                    dispatch = ::dispatch,
+                                )
                             }
-
-                            is Action.InputChanged -> {}
+                            is Action.InputChanged, is Action.Custom -> Unit
                         }
                     }
 
                     val canPop = navController.previousBackStackEntry != null
 
-                    ScreenRenderer.Render(
-                        screenDefinition = screenDef,
-                        showBackButton = canPop,
-                        actionDelegate = onAction,
-                        snackbarHostState = snackbarHostState
-                    )
+                    CompositionLocalProvider(LocalScreenState provides screenState) {
+                        ScreenRenderer.Render(
+                            screen = screen,
+                            showBackButton = canPop,
+                            actionDelegate = ::dispatch,
+                            snackbarHostState = snackbarHostState
+                        )
+                    }
                 }
             }
         }
     }
 }
 
+/** Used when the app passes no delegate: every action gets the library's default behavior. */
+private object DefaultDelegate : CipoFlowDelegate
+
 class CipoFlowAppBuilder {
-    private val screens = mutableListOf<ScreenDefinition>()
+    private val screens = mutableListOf<Screen>()
     var startScreenId = ""
-    fun screens(vararg screenList: ScreenDefinition) {
+    fun screens(vararg screenList: Screen) {
         screens.addAll(screenList)
     }
-    fun build(): CipoFlowComposeAppDefinition = CipoFlowComposeAppDefinition(screens, startScreenId)
+    fun build(): CipoFlowComposeAppDefinition = CipoFlowComposeAppDefinition(screens.toList(), startScreenId)
 }
