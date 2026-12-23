@@ -15,6 +15,22 @@ object SampleDelegate : CipoFlowDelegate {
     private const val TOTAL_ORDERS = 55
     private var failedOnce = false
 
+    /** Stands in for the app's real storage (DataStore, NSUserDefaults, a server...). */
+    private val storedSettings = mutableMapOf("dark_mode" to "false", "language" to "pt", "frequency" to "weekly")
+
+    override suspend fun loadSettings(screenId: String): Map<String, String> {
+        delay(400) // simulates reading from storage
+        return storedSettings.toMap()
+    }
+
+    override suspend fun onSettingChanged(screenId: String, key: String, value: String): Boolean {
+        delay(300) // simulates writing to storage
+        if (key == "experimental") return false // shows the revert + error message
+        storedSettings[key] = value
+        println("Setting '$key' saved as '$value'")
+        return true
+    }
+
     override fun onAction(action: Action): Boolean = when (action) {
         is Action.Custom -> {
             println("Custom action '${action.name}' with payload ${action.payload}")

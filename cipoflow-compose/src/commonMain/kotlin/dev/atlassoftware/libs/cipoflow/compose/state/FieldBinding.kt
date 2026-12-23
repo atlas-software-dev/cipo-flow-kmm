@@ -30,7 +30,7 @@ internal fun rememberFieldBinding(field: FormField, onAction: (Action) -> Unit):
     return FieldBinding(
         value = screenState?.valueOf(field.id) ?: localValue,
         error = screenState?.errors?.get(field.id),
-        isEnabled = field.isEnabled && screenState?.isSubmitting != true,
+        isEnabled = field.isEnabled && screenState?.isSubmitting != true && screenState?.isLoading != true,
         onValueChange = { newValue ->
             if (screenState != null) screenState.setValue(field.id, newValue) else localValue = newValue
             onAction(Action.InputChanged(field.id, newValue))

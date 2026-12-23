@@ -7,6 +7,7 @@ import dev.atlassoftware.libs.cipoflow.core.model.screen.FormScreen
 import dev.atlassoftware.libs.cipoflow.core.model.screen.ListScreen
 import dev.atlassoftware.libs.cipoflow.core.model.screen.Screen
 import dev.atlassoftware.libs.cipoflow.core.model.screen.ScreenDefinition
+import dev.atlassoftware.libs.cipoflow.core.model.screen.SettingsScreen
 
 const val DEFAULT_REQUIRED_FIELD_MESSAGE = "Required field"
 
@@ -24,6 +25,7 @@ fun Screen.fields(): List<FormField> = when (this) {
     is ScreenDefinition -> content.fields()
     is FormScreen -> sections.flatMap { it.items }.fields()
     is ListScreen -> emptyList()
+    is SettingsScreen -> groups.flatMap { it.items }.fields()
 }
 
 /** The starting values of the screen's fields. */

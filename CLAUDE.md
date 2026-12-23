@@ -28,6 +28,9 @@ Não adicione lambdas aos modelos nem kotlinx.serialization/Ktor ao core/compose
 1. A DSL (`core/model/dsl/ScreenBuilder.kt`) monta telas do `sealed interface Screen`:
    - `ScreenDefinition(id, title, content)`: tela de conteúdo livre (`screen { }`).
    - `FormScreen(id, title, sections, submitText, onSuccess)`: formulário em seções com botão de envio (`formScreen { }`).
+   - `SettingsScreen(id, title, groups)`: grupos de campos e `linkRow`/`infoRow` (`settingsScreen { group { items { } } }`).
+     Sem botão de envio: valores vêm de `delegate.loadSettings` ao abrir; cada mudança (`InputChanged`) chama
+     `delegate.onSettingChanged` em série (`saveMutex`) e reverte para `committedValues` se o app recusar (`compose/state/SettingsSync.kt`).
    - `ListScreen(id, title, layout, pageSize, ...)`: lista paginada de `ListItem` carregada por `delegate.loadPage` (`listScreen { }`).
      Layouts: `Cards` (padrão) ou `Table(columns)` (`table { column(title, width, alignment) }`, células em `ListItem.cells`).
      As larguras vêm de `computeColumnWidths`: estica para preencher a tela ou rola na horizontal, com cabeçalho e linhas compartilhando o mesmo `ScrollState`.

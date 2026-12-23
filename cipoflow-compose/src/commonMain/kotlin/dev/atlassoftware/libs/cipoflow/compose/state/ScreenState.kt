@@ -12,6 +12,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import dev.atlassoftware.libs.cipoflow.core.model.form.FormData
 import dev.atlassoftware.libs.cipoflow.core.model.form.initialFormData
 import dev.atlassoftware.libs.cipoflow.core.model.screen.Screen
+import kotlinx.coroutines.sync.Mutex
 
 /**
  * Per-screen UI state: the current input values, their error messages and whether a submit
@@ -23,6 +24,15 @@ internal class ScreenState(initialValues: Map<String, String>) {
     val errors = mutableStateMapOf<String, String>()
     var isSubmitting by mutableStateOf(false)
 
+    /** True while a settings screen loads its values; fields are disabled meanwhile. */
+    var isLoading by mutableStateOf(false)
+
+    /** Last values confirmed by the app (settings screens revert to these when a save fails). */
+    val committedValues: MutableMap<String, String> = initialValues.toMutableMap()
+
+    /** Serializes settings saves, so they reach the app in the order the user made them. */
+    val saveMutex = Mutex()
+
     fun valueOf(id: String): String = values[id].orEmpty()
 
     /** Updates a value and clears its error, since the user is fixing it. */
@@ -32,6 +42,12 @@ internal class ScreenState(initialValues: Map<String, String>) {
     }
 
     fun data(): FormData = values.toMap()
+
+    /** Applies values loaded from the app as both current and confirmed values. */
+    fun applyCommitted(loaded: Map<String, String>) {
+        values.putAll(loaded)
+        committedValues.putAll(loaded)
+    }
 
     fun replaceErrors(newErrors: Map<String, String>) {
         errors.clear()

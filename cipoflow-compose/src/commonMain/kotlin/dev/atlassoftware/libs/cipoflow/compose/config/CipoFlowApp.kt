@@ -4,6 +4,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.navigation.NavHostController
@@ -15,12 +16,15 @@ import dev.atlassoftware.libs.cipoflow.compose.state.ListController
 import dev.atlassoftware.libs.cipoflow.compose.state.ListState
 import dev.atlassoftware.libs.cipoflow.compose.state.LocalListController
 import dev.atlassoftware.libs.cipoflow.compose.state.LocalScreenState
+import dev.atlassoftware.libs.cipoflow.compose.state.loadSettings
+import dev.atlassoftware.libs.cipoflow.compose.state.saveSetting
 import dev.atlassoftware.libs.cipoflow.compose.state.rememberScreenState
 import dev.atlassoftware.libs.cipoflow.compose.state.submitForm
 import dev.atlassoftware.libs.cipoflow.core.delegate.CipoFlowDelegate
 import dev.atlassoftware.libs.cipoflow.core.model.action.Action
 import dev.atlassoftware.libs.cipoflow.core.model.screen.ListScreen
 import dev.atlassoftware.libs.cipoflow.core.model.screen.Screen
+import dev.atlassoftware.libs.cipoflow.core.model.screen.SettingsScreen
 import kotlinx.coroutines.launch
 
 /**
@@ -99,7 +103,19 @@ fun CipoFlowComposeApp(
                                     dispatch = ::dispatch,
                                 )
                             }
-                            is Action.InputChanged, is Action.ItemClicked, is Action.Custom -> Unit
+                            // Settings screens save every change right away
+                            is Action.InputChanged -> if (screen is SettingsScreen) {
+                                coroutineScope.launch {
+                                    saveSetting(screen, screenState, delegate, action.id, action.value, ::showMessage)
+                                }
+                            }
+                            is Action.ItemClicked, is Action.Custom -> Unit
+                        }
+                    }
+
+                    if (screen is SettingsScreen) {
+                        LaunchedEffect(screen.id) {
+                            loadSettings(screen, screenState, delegate, ::showMessage)
                         }
                     }
 

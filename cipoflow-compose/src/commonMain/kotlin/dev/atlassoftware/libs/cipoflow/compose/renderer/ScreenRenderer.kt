@@ -20,12 +20,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.atlassoftware.libs.cipoflow.compose.renderer.components.RenderFormScreen
 import dev.atlassoftware.libs.cipoflow.compose.renderer.components.RenderListScreen
+import dev.atlassoftware.libs.cipoflow.compose.renderer.components.RenderSettingsScreen
 import dev.atlassoftware.libs.cipoflow.compose.state.LocalListController
 import dev.atlassoftware.libs.cipoflow.core.model.action.Action
 import dev.atlassoftware.libs.cipoflow.core.model.screen.FormScreen
 import dev.atlassoftware.libs.cipoflow.core.model.screen.ListScreen
 import dev.atlassoftware.libs.cipoflow.core.model.screen.Screen
 import dev.atlassoftware.libs.cipoflow.core.model.screen.ScreenDefinition
+import dev.atlassoftware.libs.cipoflow.core.model.screen.SettingsScreen
 
 object ScreenRenderer {
 
@@ -63,7 +65,7 @@ object ScreenRenderer {
                         modifier = Modifier.padding(paddingValues),
                     )
                 }
-                is ScreenDefinition, is FormScreen -> Column(
+                is ScreenDefinition, is FormScreen, is SettingsScreen -> Column(
                     modifier = Modifier
                         .fillMaxSize()
                         // Scaffold insets must be applied outside the scroll so content doesn't slide under the top bar
@@ -76,6 +78,7 @@ object ScreenRenderer {
                             ComponentRenderer(component, actionDelegate)
                         }
                         is FormScreen -> RenderFormScreen(screen, actionDelegate)
+                        is SettingsScreen -> RenderSettingsScreen(screen, actionDelegate)
                     }
                 }
             }

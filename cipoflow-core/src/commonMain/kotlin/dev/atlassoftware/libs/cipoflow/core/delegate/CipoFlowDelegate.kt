@@ -41,4 +41,20 @@ interface CipoFlowDelegate {
      */
     suspend fun loadPage(listId: String, page: Int, pageSize: Int): ListPage =
         ListPage(items = emptyList(), hasMore = false)
+
+    /**
+     * Current values of a `SettingsScreen`, keyed by field id. Called every time the screen
+     * opens; fields missing from the map keep their initial value.
+     */
+    suspend fun loadSettings(screenId: String): Map<String, String> = emptyMap()
+
+    /**
+     * Persists one setting right after the user changes it.
+     *
+     * @param key the field id.
+     * @param value the new value ("true"/"false" for switches and checkboxes, the option value
+     *   for selects and radio groups).
+     * @return `true` if saved; `false` (or throwing) reverts the field and shows an error.
+     */
+    suspend fun onSettingChanged(screenId: String, key: String, value: String): Boolean = true
 }

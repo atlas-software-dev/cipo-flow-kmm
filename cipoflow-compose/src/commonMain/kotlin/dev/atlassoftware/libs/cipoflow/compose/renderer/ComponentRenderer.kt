@@ -3,6 +3,8 @@ package dev.atlassoftware.libs.cipoflow.compose.renderer
 import androidx.compose.runtime.Composable
 import dev.atlassoftware.libs.cipoflow.compose.renderer.components.RenderButton
 import dev.atlassoftware.libs.cipoflow.compose.renderer.components.RenderCheckbox
+import dev.atlassoftware.libs.cipoflow.compose.renderer.components.RenderInfoRow
+import dev.atlassoftware.libs.cipoflow.compose.renderer.components.RenderLinkRow
 import dev.atlassoftware.libs.cipoflow.compose.renderer.components.RenderRadioGroup
 import dev.atlassoftware.libs.cipoflow.compose.renderer.components.RenderSelect
 import dev.atlassoftware.libs.cipoflow.compose.renderer.components.RenderSwitch
@@ -14,6 +16,8 @@ import dev.atlassoftware.libs.cipoflow.compose.renderer.components.RenderText
 import dev.atlassoftware.libs.cipoflow.core.model.action.Action
 import dev.atlassoftware.libs.cipoflow.core.model.component.Button
 import dev.atlassoftware.libs.cipoflow.core.model.component.Checkbox
+import dev.atlassoftware.libs.cipoflow.core.model.component.InfoRow
+import dev.atlassoftware.libs.cipoflow.core.model.component.LinkRow
 import dev.atlassoftware.libs.cipoflow.core.model.component.RadioGroup
 import dev.atlassoftware.libs.cipoflow.core.model.component.Select
 import dev.atlassoftware.libs.cipoflow.core.model.component.Switch
@@ -44,5 +48,7 @@ fun ComponentRenderer(component: ScreenComponent, onAction: (Action) -> Unit) {
         is Switch -> RenderSwitch(component, onAction)
         is Select -> RenderSelect(component, onAction)
         is RadioGroup -> RenderRadioGroup(component, onAction)
+        is LinkRow -> RenderLinkRow(component, onAction)
+        is InfoRow -> RenderInfoRow(component)
     }
 }

@@ -10,6 +10,7 @@ import dev.atlassoftware.libs.cipoflow.core.model.component.ScaleType
 import dev.atlassoftware.libs.cipoflow.core.model.dsl.formScreen
 import dev.atlassoftware.libs.cipoflow.core.model.dsl.listScreen
 import dev.atlassoftware.libs.cipoflow.core.model.dsl.screen
+import dev.atlassoftware.libs.cipoflow.core.model.dsl.settingsScreen
 
 @Composable
 fun App() {
@@ -36,6 +37,10 @@ fun App() {
                                 button("orders_button") {
                                     text = "Orders (table)"
                                     onClick(Action.Navigate("orders"))
+                                }
+                                button("settings_screen_button") {
+                                    text = "Settings"
+                                    onClick(Action.Navigate("settings"))
                                 }
                                 button("form_button") {
                                     text = "Open Form Input Demo"
@@ -88,6 +93,56 @@ fun App() {
                         column("Date", width = 110, alignment = CellAlignment.Center)
                         column("Status", width = 110)
                         column("Total", width = 110, alignment = CellAlignment.End)
+                    }
+                },
+                settingsScreen("settings") {
+                    title = "Settings"
+                    group("account") {
+                        title = "Account"
+                        items {
+                            infoRow("email", "Signed in as", "alex.ray@example.com")
+                            linkRow("edit_profile") {
+                                title = "Edit profile"
+                                summary = "Name, photo and role"
+                                onClick(Action.Navigate("profile"))
+                            }
+                        }
+                    }
+                    group("appearance") {
+                        title = "Appearance"
+                        items {
+                            switch("dark_mode") {
+                                label = "Dark mode"
+                                description = "Use a dark color scheme"
+                            }
+                            select("language") {
+                                label = "Language"
+                                option("en", "English")
+                                option("pt", "Português")
+                                option("es", "Español")
+                                initialValue = "en"
+                            }
+                        }
+                    }
+                    group("notifications") {
+                        title = "Notifications"
+                        items {
+                            radioGroup("frequency") {
+                                label = "Email digest"
+                                option("daily", "Daily")
+                                option("weekly", "Weekly")
+                                option("never", "Never")
+                                initialValue = "weekly"
+                            }
+                            switch("experimental") {
+                                label = "Experimental features"
+                                description = "The sample app always rejects this one"
+                            }
+                        }
+                    }
+                    group("about") {
+                        title = "About"
+                        items { infoRow("version", "Version", "2.0.0-dev") }
                     }
                 },
                 formScreen("form") {

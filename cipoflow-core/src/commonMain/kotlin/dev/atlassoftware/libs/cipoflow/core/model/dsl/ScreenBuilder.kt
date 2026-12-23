@@ -2,6 +2,10 @@ package dev.atlassoftware.libs.cipoflow.core.model.dsl
 
 import dev.atlassoftware.libs.cipoflow.core.model.component.Button
 import dev.atlassoftware.libs.cipoflow.core.model.component.Checkbox
+import dev.atlassoftware.libs.cipoflow.core.model.component.InfoRow
+import dev.atlassoftware.libs.cipoflow.core.model.component.LinkRow
+import dev.atlassoftware.libs.cipoflow.core.model.screen.SettingsGroup
+import dev.atlassoftware.libs.cipoflow.core.model.screen.SettingsScreen
 import dev.atlassoftware.libs.cipoflow.core.model.component.RadioGroup
 import dev.atlassoftware.libs.cipoflow.core.model.component.Select
 import dev.atlassoftware.libs.cipoflow.core.model.component.SelectOption
@@ -127,6 +131,16 @@ class ContentBuilder {
     /** Adds a group of radio buttons. Value: the chosen option's value. */
     fun radioGroup(id: String, block: RadioGroupBuilder.() -> Unit) {
         components.add(RadioGroupBuilder(id).apply(block).build())
+    }
+
+    /** Adds a clickable row (title, summary, chevron) that runs [LinkRowBuilder.onClick]. */
+    fun linkRow(id: String, block: LinkRowBuilder.() -> Unit) {
+        components.add(LinkRowBuilder(id).apply(block).build())
+    }
+
+    /** Adds a read-only row showing [title] and [value]. */
+    fun infoRow(id: String, title: String, value: String) {
+        components.add(InfoRow(id, title, value))
     }
 
     fun build(): List<ScreenComponent> = components.toList()
@@ -418,4 +432,62 @@ class RadioGroupBuilder(private val id: String) : OptionsBuilder() {
         isRequired = isRequired,
         isEnabled = isEnabled,
     )
+}
+
+@ScreenDsl
+class LinkRowBuilder(private val id: String) {
+    var title: String = ""
+    var summary: String? = null
+    private var action: UiAction? = null
+
+    /** Action run when the row is clicked. */
+    fun onClick(action: UiAction) {
+        this.action = action
+    }
+
+    fun build(): LinkRow = LinkRow(id, title, summary, action)
+}
+
+/**
+ * Creates a [SettingsScreen]: groups of fields saved on every change through the delegate.
+ *
+ * Usage:
+ * val settings = settingsScreen("settings") {
+ *     title = "Settings"
+ *     group("appearance") {
+ *         title = "Appearance"
+ *         items { switch("dark_mode") { label = "Dark mode" } }
+ *     }
+ * }
+ */
+fun settingsScreen(id: String, block: SettingsScreenBuilder.() -> Unit): SettingsScreen {
+    return SettingsScreenBuilder(id).apply(block).build()
+}
+
+@ScreenDsl
+class SettingsScreenBuilder(private val id: String) {
+    var title: String = ""
+    var saveErrorMessage: String = "Could not save the setting"
+    var loadErrorMessage: String = "Could not load the settings"
+    private val groups = mutableListOf<SettingsGroup>()
+
+    /** Adds a titled group of settings. */
+    fun group(id: String, block: SettingsGroupBuilder.() -> Unit) {
+        groups.add(SettingsGroupBuilder(id).apply(block).build())
+    }
+
+    fun build(): SettingsScreen = SettingsScreen(id, title, groups.toList(), saveErrorMessage, loadErrorMessage)
+}
+
+@ScreenDsl
+class SettingsGroupBuilder(private val id: String) {
+    var title: String? = null
+    private val itemsBuilder = ContentBuilder()
+
+    /** Defines the settings (fields and rows) of this group. */
+    fun items(block: ContentBuilder.() -> Unit) {
+        itemsBuilder.apply(block)
+    }
+
+    fun build(): SettingsGroup = SettingsGroup(id, title, itemsBuilder.build())
 }
