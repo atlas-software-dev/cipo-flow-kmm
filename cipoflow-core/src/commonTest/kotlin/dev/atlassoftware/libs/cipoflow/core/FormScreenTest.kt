@@ -3,7 +3,7 @@ package dev.atlassoftware.libs.cipoflow.core
 import dev.atlassoftware.libs.cipoflow.core.model.action.Action
 import dev.atlassoftware.libs.cipoflow.core.model.form.DEFAULT_REQUIRED_FIELD_MESSAGE
 import dev.atlassoftware.libs.cipoflow.core.model.form.initialFormData
-import dev.atlassoftware.libs.cipoflow.core.model.form.inputs
+import dev.atlassoftware.libs.cipoflow.core.model.form.fields
 import dev.atlassoftware.libs.cipoflow.core.model.form.validate
 import dev.atlassoftware.libs.cipoflow.core.model.dsl.formScreen
 import dev.atlassoftware.libs.cipoflow.core.model.dsl.screen
@@ -46,7 +46,7 @@ class FormScreenTest {
 
     @Test
     fun inputsAreCollectedFromAllSections() {
-        assertEquals(listOf("name", "nickname", "locked"), form.inputs().map { it.id })
+        assertEquals(listOf("name", "nickname", "locked"), form.fields().map { it.id })
         assertEquals(mapOf("name" to "", "nickname" to "neo", "locked" to ""), form.initialFormData())
     }
 

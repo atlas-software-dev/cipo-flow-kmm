@@ -86,7 +86,8 @@ object SampleDelegate : CipoFlowDelegate {
                 fieldErrors = mapOf("user_email" to "Invalid email address")
             )
         } else {
-            SubmitResult.Success(message = "Thanks, ${data["full_name"]}! Form submitted.")
+            println("Form '$formId' submitted: $data")
+            SubmitResult.Success(message = "Thanks, ${data["full_name"]}! Plan: ${data["plan"]}.")
         }
     }
 }

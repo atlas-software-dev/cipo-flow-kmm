@@ -4,7 +4,7 @@ import dev.atlassoftware.libs.cipoflow.core.delegate.CipoFlowDelegate
 import dev.atlassoftware.libs.cipoflow.core.model.action.Action
 import dev.atlassoftware.libs.cipoflow.core.model.dsl.listScreen
 import dev.atlassoftware.libs.cipoflow.core.model.form.initialFormData
-import dev.atlassoftware.libs.cipoflow.core.model.form.inputs
+import dev.atlassoftware.libs.cipoflow.core.model.form.fields
 import dev.atlassoftware.libs.cipoflow.core.model.form.validate
 import dev.atlassoftware.libs.cipoflow.core.model.list.ListItem
 import dev.atlassoftware.libs.cipoflow.core.model.list.ListPage
@@ -87,7 +87,7 @@ class ListScreenTest {
     @Test
     fun listScreenHasNoInputs() {
         val screen = listScreen("x") {}
-        assertTrue(screen.inputs().isEmpty())
+        assertTrue(screen.fields().isEmpty())
         assertTrue(screen.initialFormData().isEmpty())
         assertTrue(screen.validate(emptyMap()).isEmpty())
     }

@@ -8,16 +8,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import dev.atlassoftware.libs.cipoflow.compose.state.LocalScreenState
+import dev.atlassoftware.libs.cipoflow.compose.state.rememberFieldBinding
 import dev.atlassoftware.libs.cipoflow.core.model.action.Action
 import dev.atlassoftware.libs.cipoflow.core.model.component.Input
 import dev.atlassoftware.libs.cipoflow.core.model.component.InputType
@@ -28,13 +24,13 @@ fun RenderInput(
     onAction: (Action) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    // Inside a CipoFlow screen the value lives in the screen state (collected on submit and
-    // kept across navigation); standalone usage falls back to local state.
-    val screenState = LocalScreenState.current
-    var localValue by rememberSaveable(component.id, component.initialValue) {
-        mutableStateOf(component.initialValue)
+    (component.inputType as? InputType.Date)?.let { dateType ->
+        RenderDateInput(component, dateType, onAction, modifier)
+        return
     }
-    val textValue = screenState?.valueOf(component.id) ?: localValue
+
+    val field = rememberFieldBinding(component, onAction)
+    val textValue = field.value
 
     val keyboardOptions = when (val type = component.inputType) {
         is InputType.Text -> KeyboardOptions(
@@ -43,9 +39,7 @@ fun RenderInput(
         is InputType.Number -> KeyboardOptions(
             keyboardType = if (type.isDecimal) KeyboardType.Decimal else KeyboardType.Number
         )
-        is InputType.Date -> KeyboardOptions(
-            keyboardType = KeyboardType.Number
-        )
+        is InputType.Date -> KeyboardOptions.Default // rendered by RenderDateInput
     }
 
     val visualTransformation = when (val type = component.inputType) {
@@ -67,7 +61,7 @@ fun RenderInput(
         if (component.isRequired) "$label *" else label
     }
 
-    val errorMessage = screenState?.errors?.get(component.id) ?: component.errorMessage
+    val errorMessage = field.error ?: component.errorMessage
     val helperText = component.helperText
 
     Column(
@@ -78,12 +72,11 @@ fun RenderInput(
         OutlinedTextField(
             value = textValue,
             onValueChange = { newValue ->
-                if (screenState != null) screenState.setValue(component.id, newValue) else localValue = newValue
-                onAction(Action.InputChanged(component.id, newValue))
+                field.onValueChange(newValue)
                 component.onValueChangeAction?.let(onAction)
             },
             modifier = Modifier.fillMaxWidth(),
-            enabled = component.isEnabled && screenState?.isSubmitting != true,
+            enabled = field.isEnabled,
             readOnly = component.isReadOnly,
             label = labelText?.let { text -> { Text(text) } },
             placeholder = component.placeholder?.let { placeholder -> { Text(placeholder) } },

@@ -50,7 +50,10 @@ Não adicione lambdas aos modelos nem kotlinx.serialization/Ktor ao core/compose
 4. Ramo novo no `when` de `ComponentRenderer.kt`. É obrigatório, porque `ScreenComponent` é sealed.
 5. Exemplo de uso em `composeApp/.../App.kt`.
 
-Componentes atuais: Text, Button, Section (renderizada como Card), Spacer, Image (Coil `AsyncImage`), Input (OutlinedTextField, com o valor guardado no `ScreenState`).
+Componentes atuais: Text, Button, Section (renderizada como Card), Spacer, Image (Coil `AsyncImage`) e os campos (`sealed interface FormField`):
+Input (texto, número e data com `DatePickerDialog`), Checkbox, Switch, Select e RadioGroup. Todo campo guarda o valor como String no `ScreenState`
+(checkbox e switch: "true"/"false"; select e radio: o `value` da opção) e se liga ao estado por `rememberFieldBinding` (`compose/state/FieldBinding.kt`).
+Um campo novo implementa `FormField` (`isRequired`, `isEnabled`, `initialFieldValue`, `isEmptyValue`).
 
 ## Adicionar um tipo de tela novo
 

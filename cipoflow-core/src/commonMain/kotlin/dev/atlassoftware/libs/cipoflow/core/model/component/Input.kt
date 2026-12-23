@@ -19,7 +19,10 @@ sealed interface InputType {
         val isDecimal: Boolean = false,
     ) : InputType
 
-    /** Date input type with configurable format pattern. */
+    /**
+     * Date input, picked from a calendar dialog. The value is stored as text in [format],
+     * which supports the `yyyy`, `MM` and `dd` tokens (other characters are kept as is).
+     */
     data class Date(
         val format: String = "yyyy-MM-dd",
     ) : InputType
@@ -46,10 +49,12 @@ data class Input(
     val placeholder: String? = null,
     val initialValue: String = "",
     val inputType: InputType = InputType.Text(),
-    val isRequired: Boolean = false,
-    val isEnabled: Boolean = true,
+    override val isRequired: Boolean = false,
+    override val isEnabled: Boolean = true,
     val isReadOnly: Boolean = false,
     val errorMessage: String? = null,
     val helperText: String? = null,
     val onValueChangeAction: Action? = null,
-) : ScreenComponent
+) : FormField {
+    override val initialFieldValue: String get() = initialValue
+}

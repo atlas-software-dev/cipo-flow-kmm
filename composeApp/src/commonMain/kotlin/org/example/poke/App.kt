@@ -119,8 +119,35 @@ fun App() {
                             }
                             input("birth_date") {
                                 label = "Birth Date"
-                                placeholder = "YYYY-MM-DD"
-                                dateType()
+                                dateType("dd/MM/yyyy")
+                            }
+                        }
+                    }
+                    section("preferences") {
+                        title = "Preferences"
+                        fields {
+                            select("country") {
+                                label = "Country"
+                                placeholder = "Choose your country"
+                                isRequired = true
+                                option("br", "Brazil")
+                                option("pt", "Portugal")
+                                option("us", "United States")
+                            }
+                            radioGroup("plan") {
+                                label = "Plan"
+                                option("free", "Free")
+                                option("pro", "Pro")
+                                option("team", "Team")
+                                initialValue = "free"
+                            }
+                            switch("newsletter") {
+                                label = "Newsletter"
+                                description = "Receive product news by email"
+                            }
+                            checkbox("terms") {
+                                label = "I accept the terms of use"
+                                isRequired = true
                             }
                         }
                     }

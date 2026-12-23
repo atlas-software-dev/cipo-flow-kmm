@@ -1,6 +1,11 @@
 package dev.atlassoftware.libs.cipoflow.core.model.dsl
 
 import dev.atlassoftware.libs.cipoflow.core.model.component.Button
+import dev.atlassoftware.libs.cipoflow.core.model.component.Checkbox
+import dev.atlassoftware.libs.cipoflow.core.model.component.RadioGroup
+import dev.atlassoftware.libs.cipoflow.core.model.component.Select
+import dev.atlassoftware.libs.cipoflow.core.model.component.SelectOption
+import dev.atlassoftware.libs.cipoflow.core.model.component.Switch
 import dev.atlassoftware.libs.cipoflow.core.model.component.Image
 import dev.atlassoftware.libs.cipoflow.core.model.component.ImageAlignment
 import dev.atlassoftware.libs.cipoflow.core.model.component.Input
@@ -102,6 +107,26 @@ class ContentBuilder {
                 initialValue = initialValue
             )
         )
+    }
+
+    /** Adds a checkbox; when required it must be checked. Value: "true"/"false". */
+    fun checkbox(id: String, block: CheckboxBuilder.() -> Unit) {
+        components.add(CheckboxBuilder(id).apply(block).build())
+    }
+
+    /** Adds an on/off switch. Value: "true"/"false". */
+    fun switch(id: String, block: SwitchBuilder.() -> Unit) {
+        components.add(SwitchBuilder(id).apply(block).build())
+    }
+
+    /** Adds a dropdown. Value: the chosen option's value. */
+    fun select(id: String, block: SelectBuilder.() -> Unit) {
+        components.add(SelectBuilder(id).apply(block).build())
+    }
+
+    /** Adds a group of radio buttons. Value: the chosen option's value. */
+    fun radioGroup(id: String, block: RadioGroupBuilder.() -> Unit) {
+        components.add(RadioGroupBuilder(id).apply(block).build())
     }
 
     fun build(): List<ScreenComponent> = components.toList()
@@ -317,4 +342,80 @@ class TableBuilder {
     }
 
     fun build(): List<TableColumn> = columns.toList()
+}
+
+@ScreenDsl
+class CheckboxBuilder(private val id: String) {
+    var label: String = ""
+    var initialChecked: Boolean = false
+    var isRequired: Boolean = false
+    var isEnabled: Boolean = true
+
+    fun build(): Checkbox = Checkbox(id, label, initialChecked, isRequired, isEnabled)
+}
+
+@ScreenDsl
+class SwitchBuilder(private val id: String) {
+    var label: String = ""
+    var description: String? = null
+    var initialChecked: Boolean = false
+    var isEnabled: Boolean = true
+
+    fun build(): Switch = Switch(id, label, description, initialChecked, isEnabled)
+}
+
+/** Shared option list for [SelectBuilder] and [RadioGroupBuilder]. */
+@ScreenDsl
+abstract class OptionsBuilder {
+    protected val options = mutableListOf<SelectOption>()
+
+    /** Adds an option; [label] defaults to the [value]. */
+    fun option(value: String, label: String = value) {
+        options.add(SelectOption(value, label))
+    }
+
+    protected fun validatedOptions(id: String, initialValue: String): List<SelectOption> {
+        require(options.isNotEmpty()) { "'$id' needs at least one option" }
+        require(options.map { it.value }.toSet().size == options.size) { "'$id' has duplicated option values" }
+        require(initialValue.isEmpty() || options.any { it.value == initialValue }) {
+            "'$id' initialValue '$initialValue' is not one of its options"
+        }
+        return options.toList()
+    }
+}
+
+@ScreenDsl
+class SelectBuilder(private val id: String) : OptionsBuilder() {
+    var label: String? = null
+    var placeholder: String? = null
+    var initialValue: String = ""
+    var isRequired: Boolean = false
+    var isEnabled: Boolean = true
+
+    fun build(): Select = Select(
+        id = id,
+        label = label,
+        options = validatedOptions(id, initialValue),
+        placeholder = placeholder,
+        initialValue = initialValue,
+        isRequired = isRequired,
+        isEnabled = isEnabled,
+    )
+}
+
+@ScreenDsl
+class RadioGroupBuilder(private val id: String) : OptionsBuilder() {
+    var label: String? = null
+    var initialValue: String = ""
+    var isRequired: Boolean = false
+    var isEnabled: Boolean = true
+
+    fun build(): RadioGroup = RadioGroup(
+        id = id,
+        label = label,
+        options = validatedOptions(id, initialValue),
+        initialValue = initialValue,
+        isRequired = isRequired,
+        isEnabled = isEnabled,
+    )
 }

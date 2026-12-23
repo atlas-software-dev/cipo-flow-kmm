@@ -177,8 +177,8 @@ navigation 2.8.0-alpha10 → 2.10.0, Coil 3.0.4 → 3.7.0, vanniktech 0.34 → 0
 - [ ] `Row` / `Column` / `Box` (layout: hoje tudo é uma coluna vertical)
 - [ ] `Divider`
 - [ ] `Icon` / `IconButton`
-- [ ] `Checkbox`, `Switch`, `RadioGroup`, `Dropdown/Select`
-- [ ] `DatePicker` de verdade para o `InputType.Date`
+- [x] `Checkbox`, `Switch`, `RadioGroup`, `Select` (interface `FormField`, valores String no `ScreenState`)
+- [x] `DatePicker` de verdade para o `InputType.Date` (`DatePickerDialog` + `DateText`, sem kotlinx-datetime)
 - [x] `List`/`LazyColumn` para listas longas (resolvido pela `ListScreen`)
 - [ ] `Chip`, `Badge`, `ProgressIndicator`, `TabRow`, `BottomNavigation`
 - [ ] Variantes e estilos para `Text` (estilo tipográfico, cor, alinhamento) e `Button` (filled/outlined/text, enabled, ícone)
