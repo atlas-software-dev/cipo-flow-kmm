@@ -8,8 +8,10 @@ import dev.atlassoftware.libs.cipoflow.core.model.form.inputs
 import dev.atlassoftware.libs.cipoflow.core.model.form.validate
 import dev.atlassoftware.libs.cipoflow.core.model.list.ListItem
 import dev.atlassoftware.libs.cipoflow.core.model.list.ListPage
+import dev.atlassoftware.libs.cipoflow.core.model.screen.CellAlignment
 import dev.atlassoftware.libs.cipoflow.core.model.screen.ListLayout
 import dev.atlassoftware.libs.cipoflow.core.model.screen.ListScreen
+import dev.atlassoftware.libs.cipoflow.core.model.screen.TableColumn
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
@@ -48,6 +50,41 @@ class ListScreenTest {
     }
 
     @Test
+    fun dslTableBuildsColumnsInOrder() {
+        val screen = listScreen("orders") {
+            table {
+                column("Order", width = 90)
+                column("Total", alignment = CellAlignment.End)
+            }
+        }
+        assertEquals(
+            ListLayout.Table(
+                listOf(
+                    TableColumn("Order", 90, CellAlignment.Start),
+                    TableColumn("Total", 120, CellAlignment.End),
+                )
+            ),
+            screen.layout
+        )
+    }
+
+    @Test
+    fun lastLayoutCallWins() {
+        val screen = listScreen("x") {
+            table { column("A") }
+            cards()
+        }
+        assertEquals(ListLayout.Cards, screen.layout)
+    }
+
+    @Test
+    fun tableRejectsNoColumnsAndInvalidWidths() {
+        assertFailsWith<IllegalArgumentException> { listScreen("x") { table { } } }
+        assertFailsWith<IllegalArgumentException> { TableColumn("A", width = 0) }
+        assertFailsWith<IllegalArgumentException> { ListLayout.Table(emptyList()) }
+    }
+
+    @Test
     fun listScreenHasNoInputs() {
         val screen = listScreen("x") {}
         assertTrue(screen.inputs().isEmpty())
@@ -63,6 +100,7 @@ class ListScreenTest {
         assertNull(item.imageUrl)
         assertNull(item.trailing)
         assertNull(item.action)
+        assertTrue(item.cells.isEmpty())
     }
 
     @Test

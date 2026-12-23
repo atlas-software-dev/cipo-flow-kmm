@@ -22,4 +22,33 @@ data class ListScreen(
 sealed interface ListLayout {
     /** One card per item: image, title, subtitle, description and trailing text. */
     data object Cards : ListLayout
+
+    /**
+     * One row per item, with a fixed header. Each row shows the item's `cells`, in column order.
+     * When the columns don't fit the screen, the table scrolls horizontally.
+     */
+    data class Table(val columns: List<TableColumn>) : ListLayout {
+        init {
+            require(columns.isNotEmpty()) { "A table needs at least one column" }
+        }
+    }
 }
+
+/**
+ * A column of a [ListLayout.Table].
+ *
+ * @property width minimum width in dp. Extra screen space is shared among the columns
+ * proportionally to their widths.
+ */
+data class TableColumn(
+    val title: String,
+    val width: Int = 120,
+    val alignment: CellAlignment = CellAlignment.Start,
+) {
+    init {
+        require(width > 0) { "Column width must be positive, was $width" }
+    }
+}
+
+/** Horizontal alignment of a table column (header and cells). */
+enum class CellAlignment { Start, Center, End }

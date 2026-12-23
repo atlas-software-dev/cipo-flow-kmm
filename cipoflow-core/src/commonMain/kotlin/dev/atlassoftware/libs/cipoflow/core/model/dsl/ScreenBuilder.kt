@@ -15,6 +15,8 @@ import dev.atlassoftware.libs.cipoflow.core.model.screen.FormScreen
 import dev.atlassoftware.libs.cipoflow.core.model.screen.FormSection
 import dev.atlassoftware.libs.cipoflow.core.model.screen.ListLayout
 import dev.atlassoftware.libs.cipoflow.core.model.screen.ListScreen
+import dev.atlassoftware.libs.cipoflow.core.model.screen.CellAlignment
+import dev.atlassoftware.libs.cipoflow.core.model.screen.TableColumn
 import dev.atlassoftware.libs.cipoflow.core.model.screen.ScreenDefinition
 import dev.atlassoftware.libs.cipoflow.core.model.action.Action as UiAction
 
@@ -291,8 +293,28 @@ class ListScreenBuilder(private val id: String) {
         layout = ListLayout.Cards
     }
 
+    /** Shows the items as a table; each item's `cells` fill the columns in order. */
+    fun table(block: TableBuilder.() -> Unit) {
+        layout = ListLayout.Table(TableBuilder().apply(block).build())
+    }
+
     fun build(): ListScreen {
         require(pageSize > 0) { "pageSize must be positive, was $pageSize" }
         return ListScreen(id, title, layout, pageSize, emptyMessage, errorMessage, retryText)
     }
+}
+
+@ScreenDsl
+class TableBuilder {
+    private val columns = mutableListOf<TableColumn>()
+
+    /**
+     * Adds a column.
+     * @param width minimum width in dp.
+     */
+    fun column(title: String, width: Int = 120, alignment: CellAlignment = CellAlignment.Start) {
+        columns.add(TableColumn(title, width, alignment))
+    }
+
+    fun build(): List<TableColumn> = columns.toList()
 }

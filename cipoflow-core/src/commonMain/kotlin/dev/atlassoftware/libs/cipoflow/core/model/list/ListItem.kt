@@ -9,6 +9,8 @@ import dev.atlassoftware.libs.cipoflow.core.model.action.Action
  * @property imageUrl optional thumbnail shown at the start of the card.
  * @property trailing optional short text shown at the end (price, date, status...).
  * @property action action run on click; when null, [Action.ItemClicked] is dispatched.
+ * @property cells values shown in table layout, one per column (missing cells are blank).
+ *   Cards ignore them.
  */
 data class ListItem(
     val id: String,
@@ -18,6 +20,7 @@ data class ListItem(
     val imageUrl: String? = null,
     val trailing: String? = null,
     val action: Action? = null,
+    val cells: List<String> = emptyList(),
 )
 
 /**

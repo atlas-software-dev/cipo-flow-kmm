@@ -12,6 +12,7 @@ import kotlinx.coroutines.delay
 object SampleDelegate : CipoFlowDelegate {
 
     private const val TOTAL_PRODUCTS = 40
+    private const val TOTAL_ORDERS = 55
     private var failedOnce = false
 
     override fun onAction(action: Action): Boolean = when (action) {
@@ -26,7 +27,35 @@ object SampleDelegate : CipoFlowDelegate {
         else -> false
     }
 
-    override suspend fun loadPage(listId: String, page: Int, pageSize: Int): ListPage {
+    override suspend fun loadPage(listId: String, page: Int, pageSize: Int): ListPage =
+        when (listId) {
+            "orders" -> loadOrders(page, pageSize)
+            else -> loadProducts(page, pageSize)
+        }
+
+    private suspend fun loadOrders(page: Int, pageSize: Int): ListPage {
+        delay(600) // simulates a network call
+        val customers = listOf("Ana Souza", "Bruno Lima", "Carla Dias", "Diego Rocha", "Eva Martins")
+        val statuses = listOf("Pending", "Paid", "Shipped", "Delivered")
+        val start = page * pageSize
+        val end = minOf(start + pageSize, TOTAL_ORDERS)
+        val items = (start until end).map { index ->
+            ListItem(
+                id = "order_$index",
+                title = "Order #${1000 + index}",
+                cells = listOf(
+                    "#${1000 + index}",
+                    customers[index % customers.size],
+                    "${(index % 28) + 1}/12/2026",
+                    statuses[index % statuses.size],
+                    "R$ ${(index + 3) * 37},90",
+                ),
+            )
+        }
+        return ListPage(items = items, hasMore = end < TOTAL_ORDERS)
+    }
+
+    private suspend fun loadProducts(page: Int, pageSize: Int): ListPage {
         delay(800) // simulates a network call
         // Fails the second page once, to show the retry footer
         if (page == 1 && !failedOnce) {

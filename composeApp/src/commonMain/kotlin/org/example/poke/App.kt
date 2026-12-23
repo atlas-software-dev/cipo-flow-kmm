@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import dev.atlassoftware.libs.cipoflow.compose.config.CipoFlowComposeApp
 import dev.atlassoftware.libs.cipoflow.core.model.action.Action
 import dev.atlassoftware.libs.cipoflow.core.model.component.ImageAlignment
+import dev.atlassoftware.libs.cipoflow.core.model.screen.CellAlignment
 import dev.atlassoftware.libs.cipoflow.core.model.component.ScaleType
 import dev.atlassoftware.libs.cipoflow.core.model.dsl.formScreen
 import dev.atlassoftware.libs.cipoflow.core.model.dsl.listScreen
@@ -31,6 +32,10 @@ fun App() {
                                 button("products_button") {
                                     text = "Browse Products (paged list)"
                                     onClick(Action.Navigate("products"))
+                                }
+                                button("orders_button") {
+                                    text = "Orders (table)"
+                                    onClick(Action.Navigate("orders"))
                                 }
                                 button("form_button") {
                                     text = "Open Form Input Demo"
@@ -73,6 +78,17 @@ fun App() {
                     title = "Products"
                     pageSize = 15
                     emptyMessage = "No products yet"
+                },
+                listScreen("orders") {
+                    title = "Orders"
+                    pageSize = 20
+                    table {
+                        column("Order", width = 90)
+                        column("Customer", width = 140)
+                        column("Date", width = 110, alignment = CellAlignment.Center)
+                        column("Status", width = 110)
+                        column("Total", width = 110, alignment = CellAlignment.End)
+                    }
                 },
                 formScreen("form") {
                     title = "Form Input Demo"

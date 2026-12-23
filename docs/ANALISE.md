@@ -103,7 +103,7 @@ navigation 2.8.0-alpha10 → 2.10.0, Coil 3.0.4 → 3.7.0, vanniktech 0.34 → 0
 
 ## 🟡 Qualidade / design
 
-- **Q1.** ✅ 2026-12-22: 58 testes (incluindo ListScreen/ListState); antes, 39 testes (core: DSL, validação, ações; compose: definição do app, ScreenState, submitForm). Ainda faltam testes de UI dos renderers. Antes: **nenhum teste** em `cipoflow-core`. A DSL é facilmente testável em `commonTest` (o builder gera a árvore esperada,
+- **Q1.** ✅ 2026-12-23: 65 testes (incluindo a tabela); antes, 58 testes (incluindo ListScreen/ListState); antes, 39 testes (core: DSL, validação, ações; compose: definição do app, ScreenState, submitForm). Ainda faltam testes de UI dos renderers. Antes: **nenhum teste** em `cipoflow-core`. A DSL é facilmente testável em `commonTest` (o builder gera a árvore esperada,
   ids, defaults). O único teste existente é o `assertEquals(3, 1+2)` do template.
 - **Q2. A lib fecha a extensão:** `ScreenComponent`, `Screen` e `Action` são `sealed`. O consumidor não consegue:
   - criar um componente próprio (precisaria de um registro `KClass → @Composable renderer`);
@@ -164,7 +164,7 @@ navigation 2.8.0-alpha10 → 2.10.0, Coil 3.0.4 → 3.7.0, vanniktech 0.34 → 0
 - [x] `FormScreen` com seções (`formScreen { section { fields { } } }`)
 - [ ] Validações extras (regex, tamanho mínimo, validador customizado por campo)
 - [x] `ListScreen` com cards, paginação infinita, pull-to-refresh, estados vazio/erro/retry (`delegate.loadPage`)
-- [ ] Layout de tabela na `ListScreen` (`ListLayout.Table(columns)` + `ListItem.cells`)
+- [x] Layout de tabela na `ListScreen` (`table { column(...) }` + `ListItem.cells`, cabeçalho fixo, rolagem horizontal)
 - [ ] `SettingsScreen` (grupos de itens: switch, seleção, navegação, info) — ver "Plano de telas" abaixo
 - [ ] Registro de componentes customizados (componente aberto + renderer plugável)
 - [ ] `explicitApi()` + binary-compatibility-validator
@@ -179,7 +179,7 @@ navigation 2.8.0-alpha10 → 2.10.0, Coil 3.0.4 → 3.7.0, vanniktech 0.34 → 0
 - [ ] `Icon` / `IconButton`
 - [ ] `Checkbox`, `Switch`, `RadioGroup`, `Dropdown/Select`
 - [ ] `DatePicker` de verdade para o `InputType.Date`
-- [ ] `List`/`LazyColumn` para listas longas (o scroll atual não é lazy)
+- [x] `List`/`LazyColumn` para listas longas (resolvido pela `ListScreen`)
 - [ ] `Chip`, `Badge`, `ProgressIndicator`, `TabRow`, `BottomNavigation`
 - [ ] Variantes e estilos para `Text` (estilo tipográfico, cor, alinhamento) e `Button` (filled/outlined/text, enabled, ícone)
 

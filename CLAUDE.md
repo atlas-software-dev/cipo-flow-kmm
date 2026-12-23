@@ -29,6 +29,8 @@ Não adicione lambdas aos modelos nem kotlinx.serialization/Ktor ao core/compose
    - `ScreenDefinition(id, title, content)`: tela de conteúdo livre (`screen { }`).
    - `FormScreen(id, title, sections, submitText, onSuccess)`: formulário em seções com botão de envio (`formScreen { }`).
    - `ListScreen(id, title, layout, pageSize, ...)`: lista paginada de `ListItem` carregada por `delegate.loadPage` (`listScreen { }`).
+     Layouts: `Cards` (padrão) ou `Table(columns)` (`table { column(title, width, alignment) }`, células em `ListItem.cells`).
+     As larguras vêm de `computeColumnWidths`: estica para preencher a tela ou rola na horizontal, com cabeçalho e linhas compartilhando o mesmo `ScrollState`.
 2. `CipoFlowComposeApp(delegate = ...) { screens(...); startScreenId = "..." }` (`compose/config/CipoFlowApp.kt`) cria um `NavHost`
    com uma rota por `Screen.id`. Cada rota tem um `ScreenState` (`compose/state/`: valores dos inputs, erros, `isSubmitting`).
 3. Ações: `dispatch` chama primeiro `delegate.onAction(action)`. Se retornar `false`, aplica o padrão
