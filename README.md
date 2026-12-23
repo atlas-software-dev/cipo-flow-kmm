@@ -59,10 +59,11 @@ Adicione a dependência no `build.gradle.kts` do seu módulo KMM (`shared`) ou m
 
 ```kotlin
 // build.gradle.kts
-sourceSets {
-    val commonMain by getting {
-        dependencies {
-            implementation("dev.atlas-software:cipo-flow-kmm:1.0.0") // Substitua pela versão atual
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            // Renderização Compose (já traz o cipoflow-core como dependência)
+            implementation("dev.atlassoftware.libs:cipoflow-compose:2.0.0")
         }
     }
 }

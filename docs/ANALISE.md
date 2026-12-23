@@ -1,4 +1,4 @@
-# Análise do projeto: CipoFlow KMM (v1.0.0)
+# Análise do projeto: CipoFlow KMM (v2.0.0)
 
 Data da análise: 2026-12-21, commit `2dfad49`.
 
@@ -85,7 +85,7 @@ navigation 2.8.0-alpha10 → 2.10.0, Coil 3.0.4 → 3.7.0, vanniktech 0.34 → 0
 - **P2. `api(compose.materialIconsExtended)`:** é um artefato enorme, usado só por `ArrowBack`, que já existe no
   `material-icons-core`. Além disso, o JetBrains descontinuou os ícones extended em versões novas do CMP. Troque por `materialIconsCore`
   (ou um ícone vetorial próprio) e use `implementation`.
-- **P3. Versão fixada:** `version = "1.0.0"` aparece duplicada nos dois módulos e não vem da tag do release.
+- **P3. Versão fixada:** `version = "1.0.0"` (hoje 2.0.0) aparece duplicada nos dois módulos e não vem da tag do release.
   Mover para `gradle.properties` (`VERSION_NAME`, que o vanniktech já entende) ou derivar de `GITHUB_REF_NAME` no workflow.
   Centralizar também `group` e o bloco `pom {}`, hoje duplicados (via um convention plugin ou o `gradle.properties` do vanniktech).
 - **P4. POM:** `developer.url = "albertklik.github.io"` está sem `https://`. O `description` é genérico.

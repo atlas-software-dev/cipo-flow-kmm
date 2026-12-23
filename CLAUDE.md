@@ -78,7 +78,7 @@ Um campo novo implementa `FormField` (`isRequired`, `isEnabled`, `initialFieldVa
   AGP e Gradle estão no limite da faixa que o Kotlin 2.5.0 suporta (AGP ≤ 9.4.1, Gradle ≤ 9.8.x). Confira essa faixa antes de subir as versões.
 - Os módulos KMP usam `com.android.kotlin.multiplatform.library` com `kotlin { android { ... } }`. Não use `androidLibrary {}` (descontinuado) nem `com.android.library`.
 - As dependências Compose usam coordenadas diretas do catálogo (`libs.compose.*`), não os acessores `compose.*` do plugin.
-- Versão da lib fixada como `version = "1.0.0"` em cada `build.gradle.kts` dos módulos: atualizar nos dois.
+- Versão da lib fixada como `version = "2.0.0"` em cada `build.gradle.kts` dos módulos: atualizar nos dois.
 - Publicação: plugin vanniktech 0.37.0, workflow `.github/workflows/publish.yml`, disparado por um GitHub Release.
 - CI: `.github/workflows/gradle.yml` (iosSimulatorArm64Test no macOS; testAndroidHostTest + :androidApp:assembleDebug no Ubuntu).
 - Comandos úteis: `./gradlew :androidApp:assembleDebug` (ou `installDebug`), `./gradlew testAndroidHostTest`,
